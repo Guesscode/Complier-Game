@@ -7,20 +7,8 @@ OCaml 快速复习 + 类型推断 + 闯关答题 + 实践挑战，一套交互�
 ```bash
 git clone https://github.com/Guesscode/Complier-Game.git
 cd Complier-Game
-
-# 需要 OCaml 4.14+
-which ocaml || sudo apt install ocaml
-
-# 启动！
-./game1
-```
-
-或者更舒服的方式——加个全局别名：
-
-```bash
-echo "alias game1='$(pwd)/game1'" >> ~/.bashrc
-source ~/.bashrc
-game1
+bash setup.sh   # 自动装依赖 + 配命令
+game1           # 启动！
 ```
 
 ## 能做什么
