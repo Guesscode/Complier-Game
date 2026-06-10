@@ -1,0 +1,3 @@
+#!/bin/bash
+# OCaml 闯关评测 — 快速启动
+cd "$(dirname "$0")" && python3 复习/ocaml_judge.py

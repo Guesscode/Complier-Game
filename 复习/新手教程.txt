@@ -1,0 +1,563 @@
+============================================================
+  OCaml 新手教程 —— 从打开终端到写出第一个有用程序
+============================================================
+
+【适用对象】OCaml 基本全忘光，需要手把手带
+【预计时间】30-45 分钟
+【准备工作】打开一个终端，输 utop 回车
+
+
+====================
+  STEP 0：准备工作
+====================
+
+打开终端（Terminal），输入：
+
+    utop
+
+你会看到类似这样的东西：
+
+    ── utf8 ● no package ───────────────────────────────
+    utop # 
+
+后面的 "utop #" 就是提示符，代表 OCaml 在等你输代码。
+先试一下：输 42 然后回车。注意要输两个分号：
+
+    42;;
+
+你会看到：
+
+    - : int = 42
+
+这说明：
+    -       = 这是一个表达式的返回值
+    int     = 类型是整数
+    = 42    = 值是 42
+
+好，utop 已经跑起来了。下面的每一节，请你在 utop 里
+跟着把代码敲一遍，观察输出。
+
+（如果想退出 utop，按 Ctrl+D 或输 #quit;;）
+
+============================================
+  附：答题卡怎么用？（重要）
+============================================
+
+闯关评测脚本（ocaml_judge.py）会用到答题卡。
+代码题不在终端里直接写，而是在答题卡文件里写。
+
+答题卡在：   复习/答题卡/
+第 2 关的叫： level2.ml
+第 3 关的叫： level3.ml
+以此类推。
+
+答题卡长这样：
+
+    (* === 2c === *)
+    (* 填空：定义 square x = x * x，计算 square 5 *)
+    let square x = ___
+    let () = print_int (square 5)
+
+看见 ___ 了吗？那是等你填的位置。
+
+用法三步：
+    1. 用编辑器打开 复习/答题卡/level2.ml
+    2. 找到 (* === 2c === *) 这个标记
+    3. 把 ___ 替换成正确的代码，保存
+
+然后在评测脚本里按回车，脚本就会读你的答题卡、
+运行代码、检查输出对不对。
+
+如果卡住了，选模式 3（查看标准答案）看正确代码。
+答题卡文件里也有注释告诉你预期输出是什么。
+
+
+============================================
+  第一关：表达式 —— 一切从敲数字开始
+============================================
+
+OCaml 的核心规则只有一条：
+    所有的东西都是表达式，所有的表达式都有值。
+
+先敲一些最简单的：
+
+    42;;
+    -3;;
+    3 + 4;;
+    10 - 3;;
+    5 * 6;;
+    17 / 3;;
+
+注意最后一个：17 / 3 = 5，不是 5.666。
+因为 OCaml 里整数除法只保留整数部分。
+
+    17 mod 3;;    ← 取余数，结果是 2
+
+试试布尔值：
+
+    true;;
+    false;;
+    1 = 1;;        ← 注意：= 是比较相等，不是赋值
+    1 <> 2;;       ← <> 是不等于
+    true && false;;
+    true || false;;
+    not true;;
+
+试试字符串和字符：
+
+    'a';;          ← 字符用单引号
+    "hello";;      ← 字符串用双引号
+    "hello" ^ " " ^ "world";;  ← 拼接用 ^，不是 +
+
+
+【自己试试】在 utop 里敲下面这些，猜猜结果再回车：
+
+    1 + 2 * 3;;
+    (1 + 2) * 3;;
+    10 / 3 * 3;;
+    "ocaml" ^ " is " ^ "fun";;
+    1 = 1 && 2 < 3;;
+    not (3 > 5);;
+
+都对了？可以进第二关了。
+
+
+============================================
+  第二关：let —— 给值取个名字
+============================================
+
+每次敲 42 都要重新输，很麻烦。let 让你给值取个名字：
+
+    let x = 42;;
+
+utop 会显示：
+
+    val x : int = 42
+
+翻译成人话：x 是一个 int（整数），它的值是 42。
+注意：这不是"赋值"，是"绑定"——x 永远都是 42，不能改。
+
+试试：
+
+    let name = "ocaml";;
+    let pi = 3.14159;;
+    let is_ok = true;;
+
+然后就可以用这些名字了：
+
+    x + 10;;
+    name ^ " is fun";;
+    pi *. 2.0;;    ← 浮点乘法要用 *.，不能用 *
+
+【重点】整数和浮点的运算符不同：
+    整数：+  -  *  /  mod
+    浮点：+.  -.  *.  /.  **
+
+下面这个会报错，试试看：
+
+    1 + 2.0;;      ← 类型不匹配！整数不能加浮点
+
+【自己试试】
+
+    let a = 10;;
+    let b = 20;;
+    a + b;;
+    let msg = "result = " ^ string_of_int (a + b);;
+    print_endline msg;;
+
+注意最后一步：print_endline 会在屏幕上打印文字。
+它返回 ()，读作"unit"，代表"没有值"。
+print_endline 和 printf 就是你往后最常用的输出工具。
+
+【答题卡对应题目】
+    题 2c：定义 square x = x * x
+    题 2e：匿名函数 (fun x -> x + 1) 5
+
+
+============================================
+  第三关：函数 —— 把操作也取个名字
+============================================
+
+数值可以绑定到名字，操作（函数）也可以。
+
+    let add x y = x + y;;
+
+看 utop 的输出：
+
+    val add : int -> int -> int = <fun>
+
+意思是：add 是一个函数，参数是 int -> int -> int
+（两个 int 参数，返回一个 int）。
+
+调用它：
+
+    add 3 4;;
+    add 10 20;;
+
+注意：函数调用用空格分隔参数，不要加括号！
+
+    add 3 4      ← 正确
+    add(3,4)     ← 错误！这在 OCaml 里是传一个元组
+
+函数体里可以做任何操作：
+
+    let square x = x * x;;
+    square 5;;
+
+    let double x = x + x;;
+    double 21;;
+
+匿名函数（Lambda）—— 不取名字的函数：
+
+    fun x -> x + 1;;
+    (fun x -> x + 1) 5;;    ← 直接调用
+
+    let inc = fun x -> x + 1;;  ← 和 let inc x = x + 1 等价
+    inc 10;;
+
+局部绑定 —— let ... in，只在局部生效：
+
+    let result =
+      let a = 10 in
+      let b = 20 in
+      a + b
+    ;;
+
+result 是 30，但 a 和 b 在外面不可见。
+
+【自己试试】
+
+    let add3 x = x + 3;;
+    add3 7;;
+
+    let sum_square a b = square a + square b;;
+    sum_square 3 4;;
+
+    let result =
+      let x = 5 in
+      let y = 6 in
+      x * y + x
+    ;;
+
+
+============================================
+  第四关：递归 —— 函数调用自己
+============================================
+
+写一个计算阶乘的函数：factorial n = 1*2*3*...*n
+
+在 utop 里敲：
+
+    let rec factorial n =
+      if n = 0 then 1
+      else n * factorial (n - 1)
+    ;;
+
+注意：递归函数必须用 let rec，不能用 let。
+r e c = recursion（递归）。
+
+测试：
+
+    factorial 5;;
+    factorial 10;;
+
+手动推演 factorial 3 的计算过程：
+    factorial 3
+    = 3 * factorial 2
+    = 3 * (2 * factorial 1)
+    = 3 * (2 * (1 * factorial 0))
+    = 3 * (2 * (1 * 1))
+    = 6
+
+再写一个斐波那契数列：
+
+    let rec fib n =
+      if n = 0 then 0
+      else if n = 1 then 1
+      else fib (n - 1) + fib (n - 2)
+    ;;
+
+    fib 10;;
+
+使用 if 的完整形式：
+    if 条件 then 值1 else 值2
+
+if 也是表达式，有返回值——所以可以赋值：
+
+    let max a b = if a > b then a else b;;
+    max 5 3;;
+
+【print 输出——看见你的代码在干活】
+
+    print_endline "hello";;
+    print_string "no newline";;
+    print_newline ();;
+    Printf.printf "fib(%d) = %d\n" 10 (fib 10);;
+
+Printf.printf 的 %d 是占位符，会被后面的整数替换。
+类似 C 语言的 printf。还有其他格式化符号：
+    %d = 整数
+    %s = 字符串
+    %f = 浮点数
+    %b = 布尔值
+
+【自己试试】
+
+    let rec sum n =
+      if n = 0 then 0
+      else n + sum (n - 1)
+    ;;
+    sum 10;;
+
+    Printf.printf "sum(10) = %d\n" (sum 10);;
+
+【答题卡对应题目】
+    题 3b：factorial n（if n=0 then ? else n*f(n-1)）
+    题 3d：max a b（if a > b then ? else ?）
+    题 3e：sum n（if n=0 then ? else n+sum(n-1)）
+
+
+============================================
+  第五关：列表 —— 装多个值
+============================================
+
+列表是最常用的数据结构。
+
+    let nums = [1; 2; 3; 4; 5];;
+
+注意：分隔符是分号 ; 不是逗号 ,！
+
+    let strs = ["a"; "b"; "c"];;
+
+用 ::（读作 cons）在头部添加元素：
+
+    1 :: [2; 3; 4];;
+
+实际上 [1; 2; 3] 就是 1 :: 2 :: 3 :: [] 的语法糖。
+
+    1 :: 2 :: 3 :: [];;
+
+用 @ 拼接两个列表：
+
+    [1; 2] @ [3; 4];;
+
+常用的列表操作函数（在 utop 里试试）：
+
+    List.length [1; 2; 3];;
+    List.rev [1; 2; 3];;
+    List.mem 3 [1; 2; 3; 4];;
+    List.hd [1; 2; 3];;    ← 取头
+    List.tl [1; 2; 3];;    ← 取尾（去掉头剩下的部分）
+
+警告：对空列表取 List.hd 会报错。
+
+【自己试试】
+
+    let fruits = ["apple"; "banana"; "cherry"];;
+    List.length fruits;;
+    "banana" :: fruits;;
+    fruits @ ["orange"];;
+    "apple" :: fruits @ ["orange"];;
+
+
+============================================
+  第六关：模式匹配 —— OCaml 的灵魂技能
+============================================
+
+模式匹配是 OCaml 最强大的功能。
+它让你"按结构分解数据"。
+
+最基本的 match：
+
+    match 42 with
+    | 0 -> print_endline "zero"
+    | 42 -> print_endline "the answer"
+    | _ -> print_endline "something else"
+    ;;
+
+_match_ 把 42 和每个分支比较：
+    | 模式 -> 结果
+    _ 是通配符，匹配任何值（类似 default）
+
+最常用的是匹配列表：
+
+    let rec sum_list lst =
+      match lst with
+      | [] -> 0
+      | hd :: tl -> hd + sum_list tl
+    ;;
+
+    sum_list [1; 2; 3; 4; 5];;
+
+拆解 [1;2;3] 的匹配过程：
+    sum_list [1;2;3]
+    → 匹配 hd=1, tl=[2;3]，计算 1 + sum_list [2;3]
+    → 匹配 hd=2, tl=[3]，计算 1 + (2 + sum_list [3])
+    → 匹配 hd=3, tl=[]，计算 1 + (2 + (3 + sum_list []))
+    → 匹配 []，返回 0
+    → 1 + (2 + (3 + 0)) = 6
+
+用 function 简写 —— 等价于 match 参数 with：
+
+    let rec sum = function
+      | [] -> 0
+      | hd :: tl -> hd + sum tl
+    ;;
+
+取最后一个元素：
+
+    let rec last = function
+      | [] -> failwith "empty list"
+      | [x] -> x
+      | _ :: tl -> last tl
+    ;;
+
+    last [1; 2; 3];;
+
+模式 [x] 匹配只有一个元素的列表。
+模式 _ 匹配任意值（这里丢弃了头部）。
+
+【自己试试】
+
+    let rec length = function
+      | [] -> 0
+      | _ :: tl -> 1 + length tl
+    ;;
+    length [10; 20; 30];;
+
+    let rec append l1 l2 =
+      match l1 with
+      | [] -> l2
+      | hd :: tl -> hd :: append tl l2
+    ;;
+    append [1; 2] [3; 4];;
+
+【答题卡对应题目】
+    题 4c：sum_list（[] -> ?，hd::tl -> hd ? sum_list tl）
+    题 4d：last（[x] -> ?，_::tl -> last ?）
+    题 4e：append（[] -> ?，hd::tl -> hd ? append tl l2）
+
+
+============================================
+  第七关：option —— 安全地处理"可能没值"
+============================================
+
+写一个安全的除法函数，不会因为除零崩溃：
+
+    let safe_div x y =
+      if y = 0 then None
+      else Some (x / y)
+    ;;
+
+    safe_div 10 2;;    ← Some 5
+    safe_div 10 0;;    ← None
+
+Some 和 None 是 option 类型的两个构造子。
+定义：type 'a option = None | Some of 'a
+
+用 match 解包 option：
+
+    match safe_div 10 2 with
+    | Some v -> Printf.printf "result = %d\n" v
+    | None -> print_endline "error: divide by zero"
+    ;;
+
+【自己试试】
+
+    let head_opt = function
+      | [] -> None
+      | hd :: _ -> Some hd
+    ;;
+    head_opt [1; 2; 3];;
+    head_opt [];;
+
+【答题卡对应题目】
+    题 5b：head_opt（[] -> ?，hd::_ -> ? hd）
+    题 5c：area（Circle r -> r ?. r）
+
+
+============================================
+  第八关：自定义类型 —— 造你自己的数据
+============================================
+
+变体类型（variant）—— OCaml 最核心的数据建模工具：
+
+    type color =
+      | Red
+      | Green
+      | Blue
+    ;;
+
+    let favorite = Red;;
+
+变体可以携带数据：
+
+    type shape =
+      | Circle of float
+      | Rectangle of float * float
+    ;;
+
+用模式匹配处理它：
+
+    let area = function
+      | Circle r -> 3.14159 *. r *. r
+      | Rectangle (w, h) -> w *. h
+    ;;
+
+    area (Circle 2.0);;
+    area (Rectangle (3.0, 4.0));;
+
+记录类型（record）—— 类似结构体：
+
+    type person = {
+      name : string;
+      age  : int;
+    };;
+
+    let alice = { name = "Alice"; age = 30 };;
+    alice.name;;
+    let bob = { alice with name = "Bob" };;  ← 复制并修改
+
+用自己的类型定义算术表达式：
+
+    type expr =
+      | Int of int
+      | Add of expr * expr
+      | Mul of expr * expr
+    ;;
+
+    let e = Add (Int 3, Mul (Int 4, Int 5));;
+
+    let rec eval = function
+      | Int n -> n
+      | Add (a, b) -> eval a + eval b
+      | Mul (a, b) -> eval a * eval b
+    ;;
+
+    eval e;;
+
+这就是"抽象语法树"（AST）—— 你刚刚写了一个小解释器！
+
+
+============================================
+  总结：你已经会了
+============================================
+
+到现在为止，你已经掌握了 OCaml 最核心的概念：
+
+    表达式       ← 一切皆有值
+    let 绑定     ← 给值/函数取名字
+    递归         ← 函数调用自己
+    列表         ← 链表结构
+    模式匹配     ← 按结构分解数据
+    option       ← 安全处理异常
+    自定义类型   ← 用 ADT 建模
+    求值器       ← 递归遍历树
+
+然后就可以挑战答题卡了：
+    level2-5：填空题（替换 ___ 即可）
+    level6-8：OJ（自己写完整代码）
+
+============================================================
+  新手教程到此结束。有什么问题随时问。
+============================================================
