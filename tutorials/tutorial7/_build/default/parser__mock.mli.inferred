@@ -1,0 +1,30 @@
+type token =
+    TRUE
+  | TIMES
+  | THEN
+  | RPAREN
+  | PLUS
+  | MINUS
+  | LPAREN
+  | LET
+  | LEQ
+  | INT of int
+  | IN
+  | IF
+  | IDENT of string
+  | FUN
+  | FALSE
+  | EQ
+  | EOF
+  | ELSE
+  | DIV
+  | ARROW
+val menhir_begin_marker : int
+val xv_simple_expr : Ast.expr
+val xv_mul_expr : Ast.expr
+val xv_main : Ast.expr
+val xv_expr : Ast.expr
+val xv_cmp_expr : Ast.expr
+val xv_app_expr : Ast.expr
+val xv_add_expr : Ast.expr
+val menhir_end_marker : int

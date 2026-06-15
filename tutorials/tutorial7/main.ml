@@ -1,4 +1,3 @@
-open Simpl_riscv
 open Ast
 
 let rec string_of_expr (e : expr) : string = 
@@ -60,17 +59,24 @@ let rec free_vars expr bound =
   | App (e1, e2) -> free_vars e1 bound @ free_vars e2 bound
 
 (* 常量折叠函数 *)
-let eval_const_expr e =
-  match e with
-
-  (* TODO: 
-   *
-   * task1 补全常量折叠函数 
-   * 
-   *)
-
-  | _ -> None
-
+let rec eval_const_expr e =
+      match e with
+      | Int _ | Bool _ -> Some e
+      | Binop (op, e1, e2) ->
+        (match eval_const_expr e1, eval_const_expr e2 with
+         | Some (Int n1), Some (Int n2) ->
+           Some (Int (match op with
+             | Add -> n1 + n2
+             | Sub -> n1 - n2
+             | Mul -> n1 * n2
+             | Div -> n1 / n2
+             | Leq -> if n1 <= n2 then 1 else 0))
+         | Some (Bool b1), Some (Bool b2) ->
+           Some (Bool (match op with
+             | Leq -> b1 <= b2
+             | _ -> failwith "Bool operator not supported"))
+         | _ -> None)
+      | _ -> None
 
 (* 检查一个整数是否为2的幂 *)
 let is_power_of_two n =
@@ -112,20 +118,70 @@ let rec compiler_expr (env : (string * int) list) (expr : expr) : string * int =
               * 
               * task2: 加法操作优化
               * 1. 识别 a + (b * c) 模式，使用乘加指令 madd
-              * 2. 识别 a + 常量 模式，使用立即数加法 addi
+              * 2. 识别 a + 常量 模式，使用立即数加法 
               * 3. 一般情况下的加法
               *
               *)
+              (match e1,e2 with
+              (*a + (b * c) 使用乘加指令*)
+                | a, Binop(Mul,b,c) ->
+                  let c1,r1 = compiler_expr env a in
+                  let c2,r2 = compiler_expr env b in
+                  let c3,r3 = compiler_expr env c in
+                  let res_r = fresh_vreg () in 
+                  c2 ^ c3 ^ c1 ^ 
+                  Printf.sprintf "\tmadd a%d a%d, a%d, a%d\n" res_r r2 r3 r1,
+                  res_r    
+                | Binop(Mul,b,c), a ->
+                  let c1,r1 = compiler_expr env b in
+                  let c2,r2 = compiler_expr env c in
+                  let c3,r3 = compiler_expr env a in
+                  let res_r = fresh_vreg () in 
+                  c1 ^ c2 ^ c3 ^  
+                  Printf.sprintf "\tmadd a%d a%d, a%d, a%d\n" res_r r1 r2 r3,
+                  res_r       
+                | a, Int b -> let c1,r1 = compiler_expr env a in 
+                  let res_r = fresh_vreg () in
+                  c1 ^ Printf.sprintf "\t a%d a%d, a%d\n" res_r r1 b ,res_r
+                | Int b, a -> let c1,r1 = compiler_expr env a in 
+                  let res_r = fresh_vreg () in
+                  c1 ^ Printf.sprintf "\t a%d a%d, a%d\n" res_r r1 b ,res_r
+                | _,_ -> 
+                  let c1,r1 = compiler_expr env e1 in
+                  let c2,r2 = compiler_expr env e2 in
+                  let res_r = fresh_vreg () in 
+                  c1 ^ c2 ^ Printf.sprintf "\tadd a%d,a%d,a%d\n" res_r r1 r2 ,res_r
+                  )
           | Mul ->
              (* TODO:
               *
               * task3: 乘法操作优化
-              * 1. 识别 a * 2^n 模式，使用左移指令 slli
-              * 2. 识别 2^n * a 模式，使用左移指令 slli
+              * 1. 识别 a * 2^n 模式，使用左移指令slli
+              * 2. 识别 2^n * a 模式，使用左移指令slli
               * 3. 识别两个常数相乘，直接计算结果
               * 4. 一般乘法
               *
               *)
+              (
+                match e1,e2 with
+                | a, Int b when is_power_of_two b ->
+                    let c1, r1 = compiler_expr env a in
+                    let shift = log2 b in
+                    let res_r = fresh_vreg () in
+                    c1 ^ Printf.sprintf "\tslli a%d, a%d, %d\n" res_r r1 (log2 b),res_r
+                | Int b, a when is_power_of_two b ->
+                    let c1, r1 = compiler_expr env a in
+                    let shift = log2 b in
+                    let res_r = fresh_vreg () in
+                    c1 ^ Printf.sprintf "\tslli a%d, a%d, %d\n" res_r r1 (log2 b),res_r
+                | Int n1,Int n2 -> let result_reg = fresh_vreg() in
+                                      Printf.sprintf "\tli a%d a%d" result_reg (n1 * n2), result_reg
+                | _,_->
+                    let c1, r1 = compiler_expr env e1 in
+                    let c2, r2 = compiler_expr env e2 in
+                    let res_r = fresh_vreg () in
+                    c1 ^ c2 ^ Printf.sprintf "\t mul a%d, a%d, a%d\n" res_r r1 r2 ,res_r
+              )
           | Sub ->
              (* TODO:
               *
@@ -134,6 +190,17 @@ let rec compiler_expr (env : (string * int) list) (expr : expr) : string * int =
               * 2. 一般减法
               *
               *)
+              (match e1, e2 with
+                |a,Int b -> 
+                  let c1,r1 = compiler_expr env a in
+                  let res_r = fresh_vreg () in
+                  c1 ^ Printf.sprintf "\taddi a%d a%d %d\n" res_r r1 (-b),res_r
+                |_,_ -> 
+                  let c1,r1 = compiler_expr env e1 in
+                  let c2,r2 = compiler_expr env e2 in
+                  let res_r = fresh_vreg () in
+                  c1 ^ c2 ^ Printf.sprintf "\tsub a%d a%d a%d\n" res_r r1 r2,res_r
+              )
           | Div ->
               (* 除法 *)
               let code1, reg1 = compiler_expr env e1 in
@@ -370,7 +437,7 @@ let compiler_program (e : expr) : string =
   prologue ^ body_code ^ result_move ^ epilogue ^ "\n" ^ func_code
   
 let () =
-  let filename = "test/simpl_test6.in" in
+  let filename = "simpl_test7.in" in
   let in_channel = open_in filename in
   let file_content = really_input_string in_channel (in_channel_length in_channel) in
   close_in in_channel;

@@ -1,0 +1,6 @@
+ (executable
+     (name main)
+     (modules ast parser lexer main)
+     (flags (:standard -w -32-27-26-39-8)))
+    (ocamllex lexer)
+    (menhir (modules parser))
