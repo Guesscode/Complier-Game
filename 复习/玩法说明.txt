@@ -35,7 +35,7 @@
 
 每关的结构：
 
-    print_endline "============"
+    print_endline "==========="
     print_endline "  Level X: 标题"
     print_endline "============"
     (* 这一关在学什么，一句话说清楚 *)

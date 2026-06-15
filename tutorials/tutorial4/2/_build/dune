@@ -1,0 +1,4 @@
+(executables
+ (names lexer_test))
+
+(ocamllex lexer)

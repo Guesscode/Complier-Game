@@ -1,0 +1,6 @@
+(executables
+ (names main))
+
+(ocamllex lexer)
+
+(menhir (modules parser))

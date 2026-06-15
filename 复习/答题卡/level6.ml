@@ -10,7 +10,7 @@
 (* 预期输出：2 4 6 *)
 
 let () =
-  let evens = List.filter (fun x -> x mod 2 = 0) [1;2;3;4;5;6] in
+  let evens = List.filter (fun x-> x mod 2 = 0) [1;2;3;4;5;6] in
   List.iter (fun x -> print_int x; print_string " ") evens
 
 
@@ -19,6 +19,6 @@ let () =
 (* 提示：fold_left (fun acc x -> x :: acc) [] *)
 (* 预期输出：3 2 1 *)
 let () =
-  let rev = List.fold_left(fun acc x -> x :: acc)[][1;2;3] in
+  let rev = List.fold_left(fun acc x -> x::acc)[][1;2;3] in
   List.iter (fun x -> print_int x; print_string " ") rev
 

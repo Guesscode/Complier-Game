@@ -1,0 +1,17 @@
+type token =
+    ZERO
+  | TRUE
+  | THEN
+  | SUCC
+  | RPAREN
+  | PRED
+  | LPAREN
+  | ISZERO
+  | IF
+  | FALSE
+  | EOF
+  | ELSE
+val menhir_begin_marker : int
+val xv_term : Ast.term
+val xv_main : Ast.term
+val menhir_end_marker : int
